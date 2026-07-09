@@ -1,0 +1,83 @@
+const pool = require('../config/db');
+const jwt = require('jsonwebtoken');
+
+function generateCode() {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+async function signup(req, res) {
+  const { name, university_email, reg_number, campus } = req.body;
+
+  if (!name || !university_email || !campus) {
+    return res.status(400).json({ error: 'name, university_email, and campus are required' });
+  }
+  if (!university_email.endsWith('@students.kabianga.ac.ke')) {
+    return res.status(400).json({ error: 'Must use your @students.kabianga.ac.ke email' });
+  }
+
+  const code = generateCode();
+
+  try {
+    const existing = await pool.query('SELECT id FROM users WHERE university_email = $1', [university_email]);
+
+    if (existing.rows.length > 0) {
+      await pool.query(
+        `UPDATE users SET verification_code = $1, name = $2, reg_number = $3, campus = $4
+         WHERE university_email = $5`,
+        [code, name, reg_number, campus, university_email]
+      );
+    } else {
+      await pool.query(
+        `INSERT INTO users (name, university_email, reg_number, campus, verification_code)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [name, university_email, reg_number, campus, code]
+      );
+    }
+
+    // TEMP: logging the code instead of emailing it — real email sending comes in a later step
+    console.log(`Verification code for ${university_email}: ${code}`);
+
+    res.status(201).json({
+      message: 'Verification code generated — check the server terminal for now.',
+      dev_code: code // remove this once real email sending is wired up
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong during signup' });
+  }
+}
+
+async function verify(req, res) {
+  const { university_email, code } = req.body;
+
+  if (!university_email || !code) {
+    return res.status(400).json({ error: 'university_email and code are required' });
+  }
+
+  try {
+    const result = await pool.query(
+      'SELECT id, verification_code, campus FROM users WHERE university_email = $1',
+      [university_email]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'No account found for that email' });
+    }
+
+    const user = result.rows[0];
+    if (user.verification_code !== code) {
+      return res.status(401).json({ error: 'Incorrect code' });
+    }
+
+    await pool.query('UPDATE users SET verified = true WHERE id = $1', [user.id]);
+
+    const token = jwt.sign({ id: user.id, campus: user.campus }, process.env.JWT_SECRET, { expiresIn: '30d' });
+
+    res.json({ message: 'Verified successfully', token });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong during verification' });
+  }
+}
+
+module.exports = { signup, verify };

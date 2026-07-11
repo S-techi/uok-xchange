@@ -6,21 +6,27 @@ import PostListing from './pages/PostListing';
 import Chat from './pages/Chat';
 import Profile from './pages/Profile';
 import SignUp from './pages/SignUp';
+import { SearchProvider } from './context/SearchContext';
+import { AuthProvider } from './context/AuthContext';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/signup" element={<SignUp />} />
-        <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/listing/:id" element={<ListingDetail />} />
-          <Route path="/post" element={<PostListing />} />
-          <Route path="/chat" element={<Chat />} />
-          <Route path="/profile" element={<Profile />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <SearchProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/signup" element={<SignUp />} />
+            <Route element={<Layout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/listing/:id" element={<ListingDetail />} />
+              <Route path="/post" element={<PostListing />} />
+              <Route path="/chat" element={<Chat />} />
+              <Route path="/profile" element={<Profile />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </SearchProvider>
+    </AuthProvider>
   );
 }
 

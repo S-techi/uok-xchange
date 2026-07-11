@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+ import { NavLink } from 'react-router-dom';
 
 function BottomNav() {
   const linkStyle = ({ isActive }) => ({
@@ -12,10 +12,6 @@ function BottomNav() {
 
   return (
     <div style={{
-      display: 'flex',
-      justifyContent: 'space-around',
-      alignItems: 'center',
-      padding: '10px 0',
       borderTop: '1px solid #333',
       background: '#1a1a1a',
       position: 'fixed',
@@ -23,10 +19,17 @@ function BottomNav() {
       left: 0,
       right: 0
     }}>
-      <NavLink to="/" style={linkStyle}>Home</NavLink>
-      <NavLink to="/post" style={linkStyle}>Post</NavLink>
-      <NavLink to="/chat" style={linkStyle}>Chats</NavLink>
-      <NavLink to="/profile" style={linkStyle}>Profile</NavLink>
+      <div className="app-container" style={{
+        display: 'flex',
+        justifyContent: 'space-around',
+        alignItems: 'center',
+        padding: '10px 5%'
+      }}>
+        <NavLink to="/" style={linkStyle}>Home</NavLink>
+        <NavLink to="/post" style={linkStyle}>Post</NavLink>
+        <NavLink to="/chat" style={linkStyle}>Chats</NavLink>
+        <NavLink to="/profile" style={linkStyle}>Profile</NavLink>
+      </div>
     </div>
   );
 }

@@ -1,12 +1,14 @@
- import { useState, useEffect, useRef } from 'react';
+ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/api';
+import { useSearch } from '../context/SearchContext';
+import { getCampusLabel } from '../utils/campus';
 
 const campuses = [
-  { value: '', label: 'All campuses' },
+  { value: '', label: 'All' },
   { value: 'main', label: 'Main Campus' },
-  { value: 'kericho_town', label: 'Kericho Town' },
-  { value: 'kapkatet', label: 'Kapkatet' }
+  { value: 'kericho_town', label: 'Town Campus' },
+  { value: 'kapkatet', label: 'Kapkatet Campus' }
 ];
 
 const categories = [
@@ -25,28 +27,15 @@ const categories = [
 ];
 
 function Home() {
-  const [listings, setListings] = useState([]);
+  const { searchTerm, listings, setListings } = useSearch();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedCampus, setSelectedCampus] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const searchWrapperRef = useRef(null);
 
   useEffect(() => {
     fetchListings();
   }, [selectedCampus, selectedCategory]);
-
-  useEffect(() => {
-    function handleClickOutside(e) {
-      if (searchWrapperRef.current && !searchWrapperRef.current.contains(e.target)) {
-        setShowSuggestions(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   async function fetchListings() {
     setLoading(true);
@@ -69,25 +58,36 @@ function Home() {
     listing.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Up to 5 unique matching titles, shown as tappable suggestions while typing
-  const suggestions = searchTerm.trim()
-    ? [...new Set(
-        listings
-          .filter((l) => l.title.toLowerCase().includes(searchTerm.toLowerCase()))
-          .map((l) => l.title)
-      )].slice(0, 5)
-    : [];
-
-  const tabStyle = (active) => ({
-    padding: '6px 14px',
-    borderRadius: '999px',
+  const campusTabStyle = (active) => ({
+    padding: '8px 16px',
+    borderRadius: '6px',
     fontSize: '13px',
+    fontWeight: 500,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
-    background: active ? '#4a90d9' : 'transparent',
-    color: active ? '#fff' : '#aaa',
-    border: active ? 'none' : '1px solid #444'
+    background: active ? '#4a90d9' : '#1a1a1a',
+    color: active ? '#fff' : '#ccc',
+    border: active ? 'none' : '1px solid #333'
   });
+
+  const categoryChipStyle = (active) => ({
+    padding: '5px 12px',
+    borderRadius: '999px',
+    fontSize: '12px',
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+    background: active ? '#333' : 'transparent',
+    color: active ? '#fff' : '#999',
+    border: '1px solid #333'
+  });
+
+  const sectionLabelStyle = {
+    fontSize: '11px',
+    color: '#666',
+    textTransform: 'uppercase',
+    letterSpacing: '0.5px',
+    marginBottom: '6px'
+  };
 
   const cardStyle = {
     background: '#1a1a1a',
@@ -101,109 +101,23 @@ function Home() {
   return (
     <div>
       <h2 style={{ marginBottom: '4px' }}>Home Feed</h2>
-      <p style={{ color: '#999', fontSize: '13px', marginTop: 0 }}>
+      <p style={{ color: '#999', fontSize: '13px', marginTop: 0, marginBottom: '20px' }}>
         Swap items and skills with verified comrades
       </p>
 
-      {/* Search bar with trigger button and live suggestions */}
-      <div ref={searchWrapperRef} style={{ position: 'relative', margin: '8px 0' }}>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <input
-            type="text"
-            placeholder="Search books, gadgets, skills..."
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setShowSuggestions(true);
-            }}
-            onFocus={() => setShowSuggestions(true)}
-            style={{
-              flex: 1,
-              padding: '10px 14px',
-              background: '#1a1a1a',
-              border: '1px solid #333',
-              borderRadius: '8px',
-              color: '#fff',
-              fontSize: '14px',
-              boxSizing: 'border-box'
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => setShowSuggestions(false)}
-            style={{
-              width: '42px',
-              background: '#4a90d9',
-              border: 'none',
-              borderRadius: '8px',
-              color: '#fff',
-              fontSize: '16px',
-              cursor: 'pointer'
-            }}
-            aria-label="Search"
-          >
-            🔍
-          </button>
-        </div>
-
-        {/* Suggestions dropdown */}
-        {showSuggestions && suggestions.length > 0 && (
-          <div style={{
-            position: 'absolute',
-            top: '100%',
-            left: 0,
-            right: '50px',
-            background: '#1e1e1e',
-            border: '1px solid #333',
-            borderRadius: '8px',
-            marginTop: '4px',
-            zIndex: 10,
-            overflow: 'hidden'
-          }}>
-            {suggestions.map((title) => (
-              <div
-                key={title}
-                onClick={() => {
-                  setSearchTerm(title);
-                  setShowSuggestions(false);
-                }}
-                style={{
-                  padding: '10px 14px',
-                  cursor: 'pointer',
-                  fontSize: '13px',
-                  borderBottom: '1px solid #2a2a2a'
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = '#2a2a2a')}
-                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-              >
-                🔍 {title}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Campus tabs */}
-      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', padding: '8px 0' }}>
+      <div style={sectionLabelStyle}>Campus</div>
+      <div className="chip-row" style={{ padding: '0 0 16px' }}>
         {campuses.map((c) => (
-          <span
-            key={c.value}
-            style={tabStyle(selectedCampus === c.value)}
-            onClick={() => setSelectedCampus(c.value)}
-          >
+          <span key={c.value} style={campusTabStyle(selectedCampus === c.value)} onClick={() => setSelectedCampus(c.value)}>
             {c.label}
           </span>
         ))}
       </div>
 
-      {/* Category chips */}
-      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', padding: '4px 0 16px' }}>
+      <div style={sectionLabelStyle}>Category</div>
+      <div className="chip-row" style={{ padding: '0 0 20px' }}>
         {categories.map((c) => (
-          <span
-            key={c.value}
-            style={tabStyle(selectedCategory === c.value)}
-            onClick={() => setSelectedCategory(c.value)}
-          >
+          <span key={c.value} style={categoryChipStyle(selectedCategory === c.value)} onClick={() => setSelectedCategory(c.value)}>
             {c.label}
           </span>
         ))}
@@ -216,34 +130,25 @@ function Home() {
         <p style={{ color: '#999' }}>No listings match right now.</p>
       )}
 
-      {/* Listings grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-        gap: '12px'
-      }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: '16px' }}>
         {visibleListings.map((listing) => (
           <Link to={`/listing/${listing.id}`} key={listing.id} style={cardStyle}>
             <div style={{
-              height: '90px',
+              height: '120px',
               background: '#2a2a2a',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '28px'
+              fontSize: '32px'
             }}>
               📦
             </div>
-            <div style={{ padding: '8px' }}>
-              <p style={{ fontSize: '13px', fontWeight: 500, margin: '0 0 4px' }}>
-                {listing.title}
-              </p>
-              <p style={{ fontSize: '11px', color: '#999', margin: '0 0 6px' }}>
-                {listing.campus.replace('_', ' ')}
-              </p>
+            <div style={{ padding: '10px' }}>
+              <p style={{ fontSize: '13px', fontWeight: 500, margin: '0 0 4px' }}>{listing.title}</p>
+              <p style={{ fontSize: '12px', color: '#999', margin: '0 0 6px' }}>{getCampusLabel(listing.campus)}</p>
               {listing.wants_in_return && (
                 <span style={{
-                  fontSize: '10px',
+                  fontSize: '11px',
                   padding: '2px 8px',
                   borderRadius: '999px',
                   background: '#1e3a1e',

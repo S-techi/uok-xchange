@@ -1,10 +1,12 @@
  import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/api';
+import { useAuth } from '../context/AuthContext';
 
 function SignUp() {
   const navigate = useNavigate();
-  const [step, setStep] = useState('details'); // 'details' or 'code'
+  const { refreshUser } = useAuth();
+  const [step, setStep] = useState('details');
   const [form, setForm] = useState({
     name: '',
     university_email: '',
@@ -44,6 +46,7 @@ function SignUp() {
         code
       });
       localStorage.setItem('token', res.data.token);
+      await refreshUser();
       navigate('/');
     } catch (err) {
       setError(err.response?.data?.error || 'Incorrect code. Try again.');
@@ -64,10 +67,7 @@ function SignUp() {
     fontSize: '14px'
   };
 
-  const labelStyle = {
-    fontSize: '13px',
-    color: '#aaa'
-  };
+  const labelStyle = { fontSize: '13px', color: '#aaa' };
 
   const buttonStyle = {
     width: '100%',
@@ -108,14 +108,7 @@ function SignUp() {
             <h3 style={{ fontSize: '16px' }}>Create your account</h3>
 
             <label style={labelStyle}>Full name</label>
-            <input
-              style={inputStyle}
-              type="text"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              required
-            />
+            <input style={inputStyle} type="text" name="name" value={form.name} onChange={handleChange} required />
 
             <label style={labelStyle}>University email</label>
             <input
@@ -129,24 +122,13 @@ function SignUp() {
             />
 
             <label style={labelStyle}>Registration number</label>
-            <input
-              style={inputStyle}
-              type="text"
-              name="reg_number"
-              value={form.reg_number}
-              onChange={handleChange}
-            />
+            <input style={inputStyle} type="text" name="reg_number" value={form.reg_number} onChange={handleChange} />
 
             <label style={labelStyle}>Campus</label>
-            <select
-              style={inputStyle}
-              name="campus"
-              value={form.campus}
-              onChange={handleChange}
-            >
+            <select style={inputStyle} name="campus" value={form.campus} onChange={handleChange}>
               <option value="main">Main Campus</option>
-              <option value="kericho_town">Kericho Town</option>
-              <option value="kapkatet">Kapkatet</option>
+              <option value="kericho_town">Town Campus</option>
+              <option value="kapkatet">Kapkatet Campus</option>
             </select>
 
             {error && <p style={{ color: '#e57373', fontSize: '13px' }}>{error}</p>}
@@ -160,18 +142,10 @@ function SignUp() {
         {step === 'code' && (
           <form onSubmit={handleVerify}>
             <h3 style={{ fontSize: '16px' }}>Enter verification code</h3>
-            <p style={{ fontSize: '13px', color: '#aaa' }}>
-              We sent a code to {form.university_email}
-            </p>
+            <p style={{ fontSize: '13px', color: '#aaa' }}>We sent a code to {form.university_email}</p>
 
             <label style={labelStyle}>Verification code</label>
-            <input
-              style={inputStyle}
-              type="text"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              required
-            />
+            <input style={inputStyle} type="text" value={code} onChange={(e) => setCode(e.target.value)} required />
 
             {error && <p style={{ color: '#e57373', fontSize: '13px' }}>{error}</p>}
 

@@ -95,11 +95,27 @@ async function updateProfilePhoto(req, res) {
   }
 }
 
+async function updatePhone(req, res) {
+  const { phone_number } = req.body;
+  const userId = req.user.id;
+
+  try {
+    const result = await pool.query(
+      'UPDATE users SET phone_number = $1 WHERE id = $2 RETURNING id, name, phone_number',
+      [phone_number, userId]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong updating your phone number' });
+  }
+}
+
 async function getMe(req, res) {
   const userId = req.user.id;
   try {
     const result = await pool.query(
-      'SELECT id, name, university_email, campus, profile_photo_url, rating_avg FROM users WHERE id = $1',
+      'SELECT id, name, university_email, campus, profile_photo_url, phone_number, rating_avg FROM users WHERE id = $1',
       [userId]
     );
     if (result.rows.length === 0) {
@@ -112,4 +128,4 @@ async function getMe(req, res) {
   }
 }
 
-module.exports = { signup, verify, updateProfilePhoto, getMe };
+module.exports = { signup, verify, updateProfilePhoto, updatePhone, getMe };

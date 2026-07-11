@@ -1,10 +1,12 @@
-const express = require('express');
+ const express = require('express');
 const router = express.Router();
 const requireAuth = require('../middleware/authMiddleware');
-const { createListing, getListings, getListingById } = require('../controllers/listingController');
+const { createListing, getListings, getListingById, updateListing, deleteListing } = require('../controllers/listingController');
 
-router.get('/', getListings);                    // anyone can browse — no login needed
-router.get('/:id', getListingById);               // anyone can view one listing
-router.post('/', requireAuth, createListing);      // must be logged in to post
+router.get('/', getListings);
+router.get('/:id', getListingById);
+router.post('/', requireAuth, createListing);
+router.patch('/:id', requireAuth, updateListing);
+router.delete('/:id', requireAuth, deleteListing);
 
 module.exports = router;

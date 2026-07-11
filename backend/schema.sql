@@ -25,6 +25,8 @@ create table listings (
   campus text not null,
   wants_in_return text,
   photo_url text,
+  photos text[],
+  phone_number text,
   status text default 'active' check (status in ('active', 'traded', 'removed')),
   created_at timestamptz default now()
 );

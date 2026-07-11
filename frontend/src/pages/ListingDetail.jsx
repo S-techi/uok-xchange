@@ -10,6 +10,7 @@ function ListingDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
+  const [activePhoto, setActivePhoto] = useState(0);
 
   useEffect(() => {
     fetchListing();
@@ -21,6 +22,7 @@ function ListingDetail() {
     try {
       const res = await api.get(`/listings/${id}`);
       setListing(res.data);
+      setActivePhoto(0);
     } catch (err) {
       setError('Could not load this listing.');
     } finally {
@@ -71,24 +73,53 @@ function ListingDetail() {
   if (error) return <p style={{ color: '#e57373' }}>{error}</p>;
   if (!listing) return null;
 
+  const photos = listing.photos || [];
+
   return (
-    <div>
+    <div style={{ maxWidth: '520px' }}>
       <div onClick={() => navigate(-1)} style={{ cursor: 'pointer', color: '#999', marginBottom: '12px', fontSize: '14px' }}>
         ← Back
       </div>
 
       <div style={{
-        height: '180px',
+        height: '260px',
         background: '#1a1a1a',
         borderRadius: '12px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: '48px',
-        marginBottom: '16px'
+        marginBottom: photos.length > 1 ? '8px' : '16px',
+        overflow: 'hidden'
       }}>
-        📦
+        {photos.length > 0 ? (
+          <img src={photos[activePhoto]} alt={listing.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        ) : (
+          '📦'
+        )}
       </div>
+
+      {photos.length > 1 && (
+        <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', overflowX: 'auto' }}>
+          {photos.map((src, i) => (
+            <img
+              key={i}
+              src={src}
+              alt=""
+              onClick={() => setActivePhoto(i)}
+              style={{
+                width: '56px',
+                height: '56px',
+                objectFit: 'cover',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                border: i === activePhoto ? '2px solid #4a90d9' : '2px solid transparent',
+                opacity: i === activePhoto ? 1 : 0.6
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       <h2 style={{ marginBottom: '6px' }}>{listing.title}</h2>
 

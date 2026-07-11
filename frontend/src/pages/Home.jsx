@@ -131,35 +131,43 @@ function Home() {
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: '16px' }}>
-        {visibleListings.map((listing) => (
-          <Link to={`/listing/${listing.id}`} key={listing.id} style={cardStyle}>
-            <div style={{
-              height: '120px',
-              background: '#2a2a2a',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '32px'
-            }}>
-              📦
-            </div>
-            <div style={{ padding: '10px' }}>
-              <p style={{ fontSize: '13px', fontWeight: 500, margin: '0 0 4px' }}>{listing.title}</p>
-              <p style={{ fontSize: '12px', color: '#999', margin: '0 0 6px' }}>{getCampusLabel(listing.campus)}</p>
-              {listing.wants_in_return && (
-                <span style={{
-                  fontSize: '11px',
-                  padding: '2px 8px',
-                  borderRadius: '999px',
-                  background: '#1e3a1e',
-                  color: '#8bc98b'
-                }}>
-                  Wants: {listing.wants_in_return}
-                </span>
-              )}
-            </div>
-          </Link>
-        ))}
+        {visibleListings.map((listing) => {
+          const coverPhoto = listing.photos && listing.photos.length > 0 ? listing.photos[0] : null;
+          return (
+            <Link to={`/listing/${listing.id}`} key={listing.id} style={cardStyle}>
+              <div style={{
+                height: '120px',
+                background: '#2a2a2a',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '32px',
+                overflow: 'hidden'
+              }}>
+                {coverPhoto ? (
+                  <img src={coverPhoto} alt={listing.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  '📦'
+                )}
+              </div>
+              <div style={{ padding: '10px' }}>
+                <p style={{ fontSize: '13px', fontWeight: 500, margin: '0 0 4px' }}>{listing.title}</p>
+                <p style={{ fontSize: '12px', color: '#999', margin: '0 0 6px' }}>{getCampusLabel(listing.campus)}</p>
+                {listing.wants_in_return && (
+                  <span style={{
+                    fontSize: '11px',
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                    background: '#1e3a1e',
+                    color: '#8bc98b'
+                  }}>
+                    Wants: {listing.wants_in_return}
+                  </span>
+                )}
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

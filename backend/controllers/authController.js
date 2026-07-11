@@ -1,4 +1,4 @@
-const pool = require('../config/db');
+ const pool = require('../config/db');
 const jwt = require('jsonwebtoken');
 
 function generateCode() {
@@ -34,12 +34,11 @@ async function signup(req, res) {
       );
     }
 
-    // TEMP: logging the code instead of emailing it — real email sending comes in a later step
     console.log(`Verification code for ${university_email}: ${code}`);
 
     res.status(201).json({
       message: 'Verification code generated — check the server terminal for now.',
-      dev_code: code // remove this once real email sending is wired up
+      dev_code: code
     });
   } catch (err) {
     console.error(err);
@@ -80,4 +79,20 @@ async function verify(req, res) {
   }
 }
 
-module.exports = { signup, verify };
+async function updateProfilePhoto(req, res) {
+  const { profile_photo_url } = req.body;
+  const userId = req.user.id;
+
+  try {
+    const result = await pool.query(
+      'UPDATE users SET profile_photo_url = $1 WHERE id = $2 RETURNING id, name, profile_photo_url',
+      [profile_photo_url, userId]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong updating your profile photo' });
+  }
+}
+
+module.exports = { signup, verify, updateProfilePhoto };

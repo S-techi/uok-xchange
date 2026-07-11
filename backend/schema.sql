@@ -1,4 +1,4 @@
--- Enable UUID generation (gives every row a unique random ID)
+ -- Enable UUID generation (gives every row a unique random ID)
 create extension if not exists "pgcrypto";
 
 -- USERS
@@ -10,6 +10,7 @@ create table users (
   campus text not null check (campus in ('main', 'kericho_town', 'kapkatet')),
   verified boolean default false,
   verification_code text,
+  profile_photo_url text,
   rating_avg numeric default 0,
   created_at timestamptz default now()
 );

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>UoK Xchange — Chat Socket Test</title>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; background: #1e1e1e; color: #ddd; padding: 20px; }
+  h2 { color: #fff; }
+  .setup { margin-bottom: 20px; padding: 15px; background: #2a2a2a; border-radius: 8px; }
+  .setup input { width: 100%; padding: 8px; margin: 5px 0; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; }
+  .setup button { padding: 8px 16px; background: #4a90d9; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 8px; }
+  .chat-container { display: flex; gap: 20px; }
+  .panel { flex: 1; background: #2a2a2a; border-radius: 8px; padding: 15px; }
+  .panel h3 { margin-top: 0; }
+  .messages { height: 300px; overflow-y: auto; background: #1a1a1a; padding: 10px; border-radius: 4px; margin-bottom: 10px; display: flex; flex-direction: column; }
+  .message { padding: 6px 10px; margin: 4px 0; background: #3a3a3a; border-radius: 6px; max-width: 75%; word-wrap: break-word; }
+  .message.sent { background: #4a90d9; margin-left: auto; text-align: right; }
+  .message.received { background: #3a3a3a; margin-right: auto; text-align: left; }
+  .msg-input { display: flex; gap: 8px; }
+  .msg-input input { flex: 1; padding: 8px; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; }
+  .msg-input button { padding: 8px 16px; background: #4caf50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+  .status { font-size: 12px; color: #999; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<h2>UoK Xchange — Chat Test Page</h2>
+
+<div class="setup">
+  <label>Conversation ID:</label>
+  <input type="text" id="conversationId" placeholder="Paste your conversation_id here">
+  <label>Faith's token:</label>
+  <input type="text" id="faithToken" placeholder="Paste Faith's token here">
+  <label>Wayne's token:</label>
+  <input type="text" id="wayneToken" placeholder="Paste Wayne's token here">
+  <button onclick="connectBoth()">Connect Both</button>
+</div>
+
+<div class="chat-container">
+  <div class="panel">
+    <h3>Faith</h3>
+    <div class="status" id="faithStatus">Not connected</div>
+    <div class="messages" id="faithMessages"></div>
+    <div class="msg-input">
+      <input type="text" id="faithInput" placeholder="Type as Faith...">
+      <button onclick="sendMessage('faith')">Send</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Wayne</h3>
+    <div class="status" id="wayneStatus">Not connected</div>
+    <div class="messages" id="wayneMessages"></div>
+    <div class="msg-input">
+      <input type="text" id="wayneInput" placeholder="Type as Wayne...">
+      <button onclick="sendMessage('wayne')">Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let faithSocket = null;
+let wayneSocket = null;
+let faithUserId = null;
+let wayneUserId = null;
+
+function parseUserIdFromToken(token) {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload.id;
+  } catch (e) {
+    return null;
+  }
+}
+
+function connectBoth() {
+  const conversationId = document.getElementById('conversationId').value.trim();
+  const faithToken = document.getElementById('faithToken').value.trim();
+  const wayneToken = document.getElementById('wayneToken').value.trim();
+
+  if (!conversationId || !faithToken || !wayneToken) {
+    alert('Please fill in all three fields first.');
+    return;
+  }
+
+  faithUserId = parseUserIdFromToken(faithToken);
+  wayneUserId = parseUserIdFromToken(wayneToken);
+
+  faithSocket = io('http://localhost:5000', { auth: { token: faithToken } });
+  faithSocket.on('connect', () => {
+    document.getElementById('faithStatus').innerText = 'Connected ✓';
+    faithSocket.emit('join_conversation', conversationId);
+  });
+  faithSocket.on('receive_message', (msg) => {
+    addMessage('faithMessages', msg.text, msg.sender_id === faithUserId);
+  });
+  faithSocket.on('connect_error', (err) => {
+    document.getElementById('faithStatus').innerText = 'Error: ' + err.message;
+  });
+
+  wayneSocket = io('http://localhost:5000', { auth: { token: wayneToken } });
+  wayneSocket.on('connect', () => {
+    document.getElementById('wayneStatus').innerText = 'Connected ✓';
+    wayneSocket.emit('join_conversation', conversationId);
+  });
+  wayneSocket.on('receive_message', (msg) => {
+    addMessage('wayneMessages', msg.text, msg.sender_id === wayneUserId);
+  });
+  wayneSocket.on('connect_error', (err) => {
+    document.getElementById('wayneStatus').innerText = 'Error: ' + err.message;
+  });
+}
+
+function sendMessage(who) {
+  const conversationId = document.getElementById('conversationId').value.trim();
+  const inputEl = document.getElementById(who + 'Input');
+  const text = inputEl.value.trim();
+  if (!text) return;
+
+  const socket = who === 'faith' ? faithSocket : wayneSocket;
+  if (!socket) {
+    alert('Click "Connect Both" first.');
+    return;
+  }
+
+  socket.emit('send_message', { conversation_id: conversationId, text });
+  inputEl.value = '';
+}
+
+function addMessage(panelId, text, isSentByThisPanel) {
+  const div = document.createElement('div');
+  div.className = 'message ' + (isSentByThisPanel ? 'sent' : 'received');
+  div.innerText = text;
+  document.getElementById(panelId).appendChild(div);
+  document.getElementById(panelId).scrollTop = document.getElementById(panelId).scrollHeight;
+}
+</script>
+
+</body>
+</html>

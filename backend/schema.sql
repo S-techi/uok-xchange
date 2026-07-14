@@ -27,6 +27,8 @@ create table listings (
   photo_url text,
   photos text[],
   phone_number text,
+  listing_type text default 'barter' check (listing_type in ('barter', 'sale')),
+  price numeric,
   status text default 'active' check (status in ('active', 'traded', 'removed')),
   created_at timestamptz default now()
 );

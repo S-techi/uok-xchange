@@ -6,10 +6,10 @@ function generateCode() {
 }
 
 async function signup(req, res) {
-  const { name, university_email, reg_number, campus } = req.body;
+  const { name, university_email, reg_number, campus, phone_number } = req.body;
 
-  if (!name || !university_email || !campus) {
-    return res.status(400).json({ error: 'name, university_email, and campus are required' });
+  if (!name || !university_email || !campus || !phone_number) {
+    return res.status(400).json({ error: 'name, university_email, campus, and phone_number are required' });
   }
   if (!university_email.endsWith('@students.kabianga.ac.ke')) {
     return res.status(400).json({ error: 'Must use your @students.kabianga.ac.ke email' });
@@ -22,15 +22,15 @@ async function signup(req, res) {
 
     if (existing.rows.length > 0) {
       await pool.query(
-        `UPDATE users SET verification_code = $1, name = $2, reg_number = $3, campus = $4
-         WHERE university_email = $5`,
-        [code, name, reg_number, campus, university_email]
+        `UPDATE users SET verification_code = $1, name = $2, reg_number = $3, campus = $4, phone_number = $5
+         WHERE university_email = $6`,
+        [code, name, reg_number, campus, phone_number, university_email]
       );
     } else {
       await pool.query(
-        `INSERT INTO users (name, university_email, reg_number, campus, verification_code)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [name, university_email, reg_number, campus, code]
+        `INSERT INTO users (name, university_email, reg_number, campus, verification_code, phone_number)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [name, university_email, reg_number, campus, code, phone_number]
       );
     }
 

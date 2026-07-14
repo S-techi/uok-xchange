@@ -11,7 +11,8 @@ function SignUp() {
     name: '',
     university_email: '',
     reg_number: '',
-    campus: 'main'
+    campus: 'main',
+    phone_number: ''
   });
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -123,6 +124,17 @@ function SignUp() {
 
             <label style={labelStyle}>Registration number</label>
             <input style={inputStyle} type="text" name="reg_number" value={form.reg_number} onChange={handleChange} />
+
+            <label style={labelStyle}>Phone number <span style={{ color: '#666' }}>(used for WhatsApp/SMS contact)</span></label>
+            <input
+              style={inputStyle}
+              type="tel"
+              name="phone_number"
+              placeholder="e.g. 0712345678"
+              value={form.phone_number}
+              onChange={handleChange}
+              required
+            />
 
             <label style={labelStyle}>Campus</label>
             <select style={inputStyle} name="campus" value={form.campus} onChange={handleChange}>

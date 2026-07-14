@@ -1,5 +1,5 @@
- import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+ import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { getCampusLabel } from '../utils/campus';
@@ -22,17 +22,52 @@ const MAX_PHOTOS = 5;
 
 function PostListing() {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
   const { user, loading: userLoading } = useAuth();
+
+  const [typeChosen, setTypeChosen] = useState(isEditMode ? true : false);
   const [form, setForm] = useState({
     title: '',
     description: '',
     category: '',
-    wants_in_return: ''
+    wants_in_return: '',
+    listing_type: '',
+    price: ''
   });
   const [photos, setPhotos] = useState([]);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [loadingExisting, setLoadingExisting] = useState(isEditMode);
+
+  useEffect(() => {
+    if (isEditMode) fetchExistingListing();
+  }, [id]);
+
+  async function fetchExistingListing() {
+    try {
+      const res = await api.get(`/listings/${id}`);
+      setForm({
+        title: res.data.title,
+        description: res.data.description || '',
+        category: res.data.category,
+        wants_in_return: res.data.wants_in_return || '',
+        listing_type: res.data.listing_type || 'barter',
+        price: res.data.price || ''
+      });
+      setPhotos(res.data.photos || []);
+    } catch (err) {
+      setError('Could not load this listing for editing.');
+    } finally {
+      setLoadingExisting(false);
+    }
+  }
+
+  function chooseType(type) {
+    setForm({ ...form, listing_type: type });
+    setTypeChosen(true);
+  }
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -62,18 +97,31 @@ function PostListing() {
     e.preventDefault();
     setError('');
 
-    if (!form.title || !form.category || !form.wants_in_return) {
+    if (!form.title || !form.category) {
       setError('Please fill in all required fields.');
+      return;
+    }
+    if (form.listing_type === 'barter' && !form.wants_in_return) {
+      setError('Please state what you want in return.');
+      return;
+    }
+    if (form.listing_type === 'sale' && !form.price) {
+      setError('Please state a price.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const res = await api.post('/listings', { ...form, photos });
+      let res;
+      if (isEditMode) {
+        res = await api.patch(`/listings/${id}`, { ...form, photos });
+      } else {
+        res = await api.post('/listings', { ...form, photos });
+      }
       setSuccess(true);
       setTimeout(() => navigate(`/listing/${res.data.id}`), 1200);
     } catch (err) {
-      setError(err.response?.data?.error || 'Something went wrong posting your listing.');
+      setError(err.response?.data?.error || 'Something went wrong saving your listing.');
     } finally {
       setSubmitting(false);
     }
@@ -93,8 +141,6 @@ function PostListing() {
 
   const labelStyle = { fontSize: '13px', color: '#aaa' };
 
-  const requiredMark = <span style={{ color: '#e57373' }}> *</span>;
-
   const buttonStyle = {
     width: '100%',
     padding: '13px',
@@ -107,7 +153,7 @@ function PostListing() {
     cursor: 'pointer'
   };
 
-  if (userLoading) return <p>Loading...</p>;
+  if (userLoading || loadingExisting) return <p>Loading...</p>;
 
   if (!user) {
     return (
@@ -121,20 +167,84 @@ function PostListing() {
     );
   }
 
+  // Step 1: choose Swap or Cash — two big distinct windows
+  if (!typeChosen) {
+    return (
+      <div style={{ maxWidth: '480px' }}>
+        <h2 style={{ marginBottom: '4px' }}>Post a Listing</h2>
+        <p style={{ color: '#999', fontSize: '13px', marginTop: 0, marginBottom: '24px' }}>
+          What would you like to do?
+        </p>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div
+            onClick={() => chooseType('barter')}
+            style={{
+              background: '#1a1a1a',
+              border: '1px solid #333',
+              borderRadius: '12px',
+              padding: '24px',
+              cursor: 'pointer',
+              textAlign: 'center'
+            }}
+          >
+            <div style={{ fontSize: '32px', marginBottom: '8px' }}>🔄</div>
+            <p style={{ fontSize: '16px', fontWeight: 500, margin: '0 0 4px' }}>Swap an item</p>
+            <p style={{ fontSize: '12px', color: '#999', margin: 0 }}>
+              Trade something you have for something you want
+            </p>
+          </div>
+
+          <div
+            onClick={() => chooseType('sale')}
+            style={{
+              background: '#1a1a1a',
+              border: '1px solid #333',
+              borderRadius: '12px',
+              padding: '24px',
+              cursor: 'pointer',
+              textAlign: 'center'
+            }}
+          >
+            <div style={{ fontSize: '32px', marginBottom: '8px' }}>💰</div>
+            <p style={{ fontSize: '16px', fontWeight: 500, margin: '0 0 4px' }}>Sell for cash</p>
+            <p style={{ fontSize: '12px', color: '#999', margin: 0 }}>
+              List an item with a price, no swap needed
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Step 2: the actual form, tailored to the chosen type
   return (
     <div style={{ maxWidth: '480px' }}>
-      <h2 style={{ marginBottom: '4px' }}>Post a Listing</h2>
+      <div
+        onClick={() => (isEditMode ? navigate(-1) : setTypeChosen(false))}
+        style={{ cursor: 'pointer', color: '#999', marginBottom: '12px', fontSize: '14px' }}
+      >
+        ← {isEditMode ? 'Back' : 'Change type'}
+      </div>
+
+      <h2 style={{ marginBottom: '4px' }}>
+        {isEditMode ? 'Edit Listing' : form.listing_type === 'sale' ? 'Sell for Cash' : 'Swap an Item'}
+      </h2>
       <p style={{ color: '#999', fontSize: '13px', marginTop: 0, marginBottom: '20px' }}>
-        Offer an item or service to swap with other comrades
+        {isEditMode
+          ? 'Update the details of your listing'
+          : form.listing_type === 'sale'
+          ? 'Set a price for your item'
+          : 'Offer an item or service in exchange'}
       </p>
 
       {success ? (
         <div style={{ background: '#1e3a1e', color: '#8bc98b', padding: '16px', borderRadius: '8px', fontSize: '14px' }}>
-          ✅ Listing posted! Redirecting...
+          ✅ {isEditMode ? 'Listing updated!' : 'Listing posted!'} Redirecting...
         </div>
       ) : (
         <form onSubmit={handleSubmit}>
-          <label style={labelStyle}>Photos {requiredMark === '' ? null : <span style={{ color: '#666' }}>(optional, up to {MAX_PHOTOS})</span>}</label>
+          <label style={labelStyle}>Photos <span style={{ color: '#666' }}>(optional, up to {MAX_PHOTOS})</span></label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', margin: '8px 0 16px' }}>
             {photos.map((src, i) => (
               <div key={i} style={{ position: 'relative', width: '80px', height: '80px' }}>
@@ -143,77 +253,38 @@ function PostListing() {
                   type="button"
                   onClick={() => removePhoto(i)}
                   style={{
-                    position: 'absolute',
-                    top: '-6px',
-                    right: '-6px',
-                    width: '20px',
-                    height: '20px',
-                    borderRadius: '50%',
-                    background: '#e57373',
-                    color: '#fff',
-                    border: 'none',
-                    fontSize: '12px',
-                    cursor: 'pointer',
-                    lineHeight: 1
+                    position: 'absolute', top: '-6px', right: '-6px', width: '20px', height: '20px',
+                    borderRadius: '50%', background: '#e57373', color: '#fff', border: 'none',
+                    fontSize: '12px', cursor: 'pointer', lineHeight: 1
                   }}
                 >
                   ✕
                 </button>
                 {i === 0 && (
                   <span style={{
-                    position: 'absolute',
-                    bottom: '2px',
-                    left: '2px',
-                    fontSize: '9px',
-                    background: 'rgba(0,0,0,0.7)',
-                    color: '#fff',
-                    padding: '1px 5px',
-                    borderRadius: '4px'
+                    position: 'absolute', bottom: '2px', left: '2px', fontSize: '9px',
+                    background: 'rgba(0,0,0,0.7)', color: '#fff', padding: '1px 5px', borderRadius: '4px'
                   }}>
                     Cover
                   </span>
                 )}
               </div>
             ))}
-
             {photos.length < MAX_PHOTOS && (
               <label style={{
-                width: '80px',
-                height: '80px',
-                border: '1px dashed #555',
-                borderRadius: '8px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                color: '#999',
-                fontSize: '11px',
-                textAlign: 'center'
+                width: '80px', height: '80px', border: '1px dashed #555', borderRadius: '8px',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                cursor: 'pointer', color: '#999', fontSize: '11px', textAlign: 'center'
               }}>
                 <span style={{ fontSize: '22px', marginBottom: '2px' }}>+</span>
                 Add photo
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handlePhotoSelect}
-                  style={{ display: 'none' }}
-                />
+                <input type="file" accept="image/*" multiple onChange={handlePhotoSelect} style={{ display: 'none' }} />
               </label>
             )}
           </div>
 
           <label style={labelStyle}>Title <span style={{ color: '#e57373' }}>*</span></label>
-          <input
-            style={inputStyle}
-            type="text"
-            name="title"
-            placeholder="e.g. Statistics textbook"
-            value={form.title}
-            onChange={handleChange}
-            required
-          />
+          <input style={inputStyle} type="text" name="title" placeholder="e.g. Statistics textbook" value={form.title} onChange={handleChange} required />
 
           <label style={labelStyle}>Description <span style={{ color: '#666' }}>(optional)</span></label>
           <textarea
@@ -232,16 +303,34 @@ function PostListing() {
             ))}
           </select>
 
-          <label style={labelStyle}>What do you want in return? <span style={{ color: '#e57373' }}>*</span></label>
-          <input
-            style={inputStyle}
-            type="text"
-            name="wants_in_return"
-            placeholder="e.g. Airtime, a lab coat, tutoring..."
-            value={form.wants_in_return}
-            onChange={handleChange}
-            required
-          />
+          {form.listing_type === 'barter' ? (
+            <>
+              <label style={labelStyle}>What do you want in return? <span style={{ color: '#e57373' }}>*</span></label>
+              <input
+                style={inputStyle}
+                type="text"
+                name="wants_in_return"
+                placeholder="e.g. Airtime, a lab coat, tutoring..."
+                value={form.wants_in_return}
+                onChange={handleChange}
+                required
+              />
+            </>
+          ) : (
+            <>
+              <label style={labelStyle}>Price (KES) <span style={{ color: '#e57373' }}>*</span></label>
+              <input
+                style={inputStyle}
+                type="number"
+                min="0"
+                name="price"
+                placeholder="e.g. 500"
+                value={form.price}
+                onChange={handleChange}
+                required
+              />
+            </>
+          )}
 
           <label style={labelStyle}>Campus <span style={{ color: '#e57373' }}>*</span></label>
           <div style={{ ...inputStyle, display: 'flex', alignItems: 'center', gap: '8px', color: '#999', background: '#141414' }}>
@@ -254,7 +343,7 @@ function PostListing() {
           {error && <p style={{ color: '#e57373', fontSize: '13px' }}>{error}</p>}
 
           <button style={buttonStyle} type="submit" disabled={submitting}>
-            {submitting ? 'Posting...' : 'Post Listing'}
+            {submitting ? 'Saving...' : isEditMode ? 'Save Changes' : 'Post Listing'}
           </button>
         </form>
       )}

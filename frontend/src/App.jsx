@@ -4,6 +4,7 @@ import Home from './pages/Home';
 import ListingDetail from './pages/ListingDetail';
 import PostListing from './pages/PostListing';
 import Chat from './pages/Chat';
+import ChatThread from './pages/ChatThread';
 import Profile from './pages/Profile';
 import SignUp from './pages/SignUp';
 import { SearchProvider } from './context/SearchContext';
@@ -20,7 +21,9 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/listing/:id" element={<ListingDetail />} />
               <Route path="/post" element={<PostListing />} />
+              <Route path="/post/edit/:id" element={<PostListing />} />
               <Route path="/chat" element={<Chat />} />
+              <Route path="/chat/:id" element={<ChatThread />} />
               <Route path="/profile" element={<Profile />} />
             </Route>
           </Routes>

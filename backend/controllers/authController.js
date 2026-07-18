@@ -115,7 +115,7 @@ async function getMe(req, res) {
   const userId = req.user.id;
   try {
     const result = await pool.query(
-      'SELECT id, name, university_email, campus, profile_photo_url, phone_number, rating_avg FROM users WHERE id = $1',
+      'SELECT id, name, university_email, campus, profile_photo_url, phone_number, rating_avg, role FROM users WHERE id = $1',
       [userId]
     );
     if (result.rows.length === 0) {

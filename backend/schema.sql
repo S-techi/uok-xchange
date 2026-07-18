@@ -12,6 +12,7 @@ create table users (
   verification_code text,
   profile_photo_url text,
   rating_avg numeric default 0,
+  role text default 'comrade' check (role in ('comrade', 'campus_lead', 'admin')),
   created_at timestamptz default now()
 );
 
@@ -60,5 +61,15 @@ create table ratings (
   rated_id uuid references users(id) on delete cascade,
   score int not null check (score between 1 and 5),
   comment text,
+  created_at timestamptz default now()
+);
+
+-- REPORTS
+create table reports (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid references listings(id) on delete cascade,
+  reporter_id uuid references users(id) on delete cascade,
+  reason text,
+  status text default 'open' check (status in ('open', 'resolved')),
   created_at timestamptz default now()
 );

@@ -1,5 +1,6 @@
  import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { LogOut, Phone, ShieldCheck } from 'lucide-react';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { getCampusLabel } from '../utils/campus';
@@ -43,41 +44,32 @@ function Profile() {
     width: '100%',
     padding: '10px 14px',
     margin: '6px 0 12px',
-    background: '#1a1a1a',
-    color: '#fff',
-    border: '1px solid #444',
-    borderRadius: '6px',
+    background: 'var(--surface)',
+    color: 'var(--text)',
+    border: '1px solid var(--border)',
+    borderRadius: '10px',
     boxSizing: 'border-box',
     fontSize: '14px'
   };
 
   if (loading) return <p>Loading...</p>;
-  if (!user) return <p style={{ color: '#999' }}>Sign in to view your profile.</p>;
+  if (!user) return <p style={{ color: 'var(--text-muted)' }}>Sign in to view your profile.</p>;
+
+  const isLead = user.role === 'campus_lead' || user.role === 'admin';
 
   return (
     <div style={{ maxWidth: '420px' }}>
       <h2 style={{ marginBottom: '16px' }}>Profile</h2>
 
       <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '14px',
-        background: '#1a1a1a',
-        padding: '16px',
-        borderRadius: '12px',
-        marginBottom: '20px'
+        display: 'flex', alignItems: 'center', gap: '14px',
+        background: 'var(--surface)', border: '1px solid var(--border)',
+        padding: '16px', borderRadius: '14px', marginBottom: '20px'
       }}>
-        <div style={{
-          width: '56px',
-          height: '56px',
-          borderRadius: '50%',
-          background: '#4a90d9',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: '20px',
-          fontWeight: 500,
-          overflow: 'hidden'
+        <div className="gradient-bg" style={{
+          width: '56px', height: '56px', borderRadius: '50%',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: '20px', fontWeight: 700, overflow: 'hidden'
         }}>
           {user.profile_photo_url ? (
             <img src={user.profile_photo_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -86,16 +78,34 @@ function Profile() {
           )}
         </div>
         <div>
-          <p style={{ fontSize: '16px', fontWeight: 500, margin: 0 }}>{user.name}</p>
-          <p style={{ fontSize: '13px', color: '#999', margin: '2px 0 0' }}>{getCampusLabel(user.campus)}</p>
+          <p style={{ fontSize: '16px', fontWeight: 600, margin: 0 }}>{user.name}</p>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '2px 0 0' }}>{getCampusLabel(user.campus)}</p>
         </div>
       </div>
 
+      {isLead && (
+        <Link to="/dashboard" style={{ textDecoration: 'none' }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: '10px',
+            background: 'var(--swap-tint)', border: '1px solid var(--swap)',
+            borderRadius: '12px', padding: '14px', marginBottom: '20px', cursor: 'pointer'
+          }}>
+            <ShieldCheck size={20} color="var(--swap)" />
+            <div>
+              <p style={{ fontSize: '14px', fontWeight: 600, margin: 0, color: 'var(--text)' }}>Campus Dashboard</p>
+              <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                {user.role === 'admin' ? 'Admin access' : 'Campus lead access'}
+              </p>
+            </div>
+          </div>
+        </Link>
+      )}
+
       <form onSubmit={handleSavePhone}>
-        <label style={{ fontSize: '13px', color: '#aaa' }}>
-          Phone number <span style={{ color: '#e57373' }}>*</span>
-          <span style={{ color: '#666' }}> — used for WhatsApp/SMS contact from other comrades</span>
+        <label style={{ fontSize: '13px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <Phone size={13} /> Phone number <span style={{ color: 'var(--danger)' }}>*</span>
         </label>
+        <p style={{ fontSize: '11px', color: '#666', margin: '2px 0 0' }}>Used for WhatsApp/SMS contact from other comrades</p>
         <input
           style={inputStyle}
           type="tel"
@@ -107,35 +117,24 @@ function Profile() {
         <button
           type="submit"
           disabled={saving}
-          style={{
-            padding: '10px 18px',
-            background: '#4a90d9',
-            color: '#fff',
-            border: 'none',
-            borderRadius: '6px',
-            fontSize: '13px',
-            cursor: 'pointer'
-          }}
+          className="gradient-bg"
+          style={{ padding: '10px 18px', border: 'none', borderRadius: '10px', color: '#fff', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
         >
           {saving ? 'Saving...' : 'Save'}
         </button>
-        {saved && <span style={{ color: '#8bc98b', fontSize: '13px', marginLeft: '10px' }}>Saved ✓</span>}
+        {saved && <span style={{ color: 'var(--swap)', fontSize: '13px', marginLeft: '10px' }}>Saved ✓</span>}
       </form>
 
-      <div style={{ marginTop: '32px', paddingTop: '20px', borderTop: '1px solid #2a2a2a' }}>
+      <div style={{ marginTop: '32px', paddingTop: '20px', borderTop: '1px solid var(--border)' }}>
         <button
           onClick={handleLogout}
           style={{
-            padding: '10px 18px',
-            background: 'transparent',
-            border: '1px solid #e57373',
-            borderRadius: '6px',
-            color: '#e57373',
-            fontSize: '13px',
-            cursor: 'pointer'
+            display: 'flex', alignItems: 'center', gap: '7px',
+            padding: '10px 18px', background: 'transparent', border: '1px solid var(--danger)',
+            borderRadius: '10px', color: 'var(--danger)', fontSize: '13px', fontWeight: 600, cursor: 'pointer'
           }}
         >
-          Log Out
+          <LogOut size={15} /> Log Out
         </button>
       </div>
     </div>

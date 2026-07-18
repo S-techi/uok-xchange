@@ -1,5 +1,6 @@
  import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
+import { Repeat, Search } from 'lucide-react';
 import { useSearch } from '../context/SearchContext';
 import { useAuth } from '../context/AuthContext';
 
@@ -39,67 +40,26 @@ function TopBar() {
   const firstName = user?.name?.split(' ')[0];
 
   return (
-    <div style={{ borderBottom: '1px solid #333', background: '#1a1a1a' }}>
-      <div className="app-container" style={{ padding: '16px 24px 0' }}>
-
-        {/* Row 1: logo + profile */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link to="/" style={{ textDecoration: 'none', color: '#fff', fontWeight: 'bold', fontSize: '20px', whiteSpace: 'nowrap' }}>
-            UoK Xchange
-          </Link>
-
-          <div>
-            {loading ? null : user ? (
-              <Link to="/profile" style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                textDecoration: 'none',
-                color: '#fff',
-                whiteSpace: 'nowrap'
-              }}>
-                <div style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '50%',
-                  background: user.profile_photo_url ? 'transparent' : '#4a90d9',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  overflow: 'hidden'
-                }}>
-                  {user.profile_photo_url ? (
-                    <img src={user.profile_photo_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    firstName?.[0]?.toUpperCase() || '?'
-                  )}
-                </div>
-                <span style={{ fontSize: '14px' }}>Welcome, {firstName}</span>
-              </Link>
-            ) : (
-              <Link to="/signup" style={{ textDecoration: 'none' }}>
-                <button style={{
-                  padding: '9px 20px',
-                  background: 'transparent',
-                  border: '1px solid #4a90d9',
-                  borderRadius: '6px',
-                  color: '#4a90d9',
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  cursor: 'pointer'
-                }}>
-                  Sign In
-                </button>
-              </Link>
-            )}
+    <div style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
+      <div className="app-container" style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '28px',
+        padding: '14px 24px'
+      }}>
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
+          <div className="gradient-bg" style={{
+            width: '34px', height: '34px', borderRadius: '10px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center'
+          }}>
+            <Repeat size={18} color="#fff" strokeWidth={2.5} />
           </div>
-        </div>
+          <span className="gradient-text" style={{ fontWeight: 700, fontSize: '19px' }}>UoK Xchange</span>
+        </Link>
 
-        {/* Row 2: full-width search */}
-        <div ref={wrapperRef} style={{ position: 'relative', margin: '14px 0 16px' }}>
-          <div style={{ display: 'flex' }}>
+        <div ref={wrapperRef} style={{ position: 'relative', flex: 1, maxWidth: '640px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
+            <Search size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '14px', pointerEvents: 'none' }} />
             <input
               type="text"
               placeholder="Search books, gadgets, skills..."
@@ -112,11 +72,11 @@ function TopBar() {
               onFocus={() => setShowSuggestions(true)}
               style={{
                 flex: 1,
-                padding: '12px 16px',
-                background: '#2a2a2a',
-                border: '1px solid #444',
-                borderRadius: '6px 0 0 6px',
-                color: '#fff',
+                padding: '11px 16px 11px 40px',
+                background: 'var(--surface-2)',
+                border: '1px solid var(--border)',
+                borderRadius: '999px 0 0 999px',
+                color: 'var(--text)',
                 fontSize: '14px',
                 boxSizing: 'border-box'
               }}
@@ -124,15 +84,17 @@ function TopBar() {
             <button
               type="button"
               onClick={goToSearch}
+              className="gradient-bg"
               style={{
-                padding: '0 26px',
-                background: '#4a90d9',
+                padding: '0 24px',
+                height: '41px',
                 border: 'none',
-                borderRadius: '0 6px 6px 0',
+                borderRadius: '0 999px 999px 0',
                 color: '#fff',
                 fontSize: '13px',
-                fontWeight: 500,
-                cursor: 'pointer'
+                fontWeight: 600,
+                cursor: 'pointer',
+                flexShrink: 0
               }}
             >
               Search
@@ -141,16 +103,9 @@ function TopBar() {
 
           {showSuggestions && suggestions.length > 0 && (
             <div style={{
-              position: 'absolute',
-              top: '100%',
-              left: 0,
-              right: 0,
-              background: '#1e1e1e',
-              border: '1px solid #333',
-              borderRadius: '8px',
-              marginTop: '4px',
-              zIndex: 20,
-              overflow: 'hidden'
+              position: 'absolute', top: '100%', left: 0, right: 0,
+              background: 'var(--surface-2)', border: '1px solid var(--border)',
+              borderRadius: '10px', marginTop: '4px', zIndex: 20, overflow: 'hidden'
             }}>
               {suggestions.map((title) => (
                 <div
@@ -160,8 +115,8 @@ function TopBar() {
                     setShowSuggestions(false);
                     if (!isHome) navigate('/');
                   }}
-                  style={{ padding: '10px 14px', cursor: 'pointer', fontSize: '13px', borderBottom: '1px solid #2a2a2a' }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#2a2a2a')}
+                  style={{ padding: '10px 14px', cursor: 'pointer', fontSize: '13px', borderBottom: '1px solid var(--border)' }}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--surface)')}
                   onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                 >
                   {title}
@@ -171,6 +126,35 @@ function TopBar() {
           )}
         </div>
 
+        <div style={{ marginLeft: 'auto', flexShrink: 0 }}>
+          {loading ? null : user ? (
+            <Link to="/profile" style={{
+              display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', color: 'var(--text)', whiteSpace: 'nowrap'
+            }}>
+              <div className="gradient-bg" style={{
+                width: '34px', height: '34px', borderRadius: '50%',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: '13px', fontWeight: 600, overflow: 'hidden'
+              }}>
+                {user.profile_photo_url ? (
+                  <img src={user.profile_photo_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  firstName?.[0]?.toUpperCase() || '?'
+                )}
+              </div>
+              <span style={{ fontSize: '14px' }}>Welcome, {firstName}</span>
+            </Link>
+          ) : (
+            <Link to="/signup" style={{ textDecoration: 'none' }}>
+              <button className="gradient-bg" style={{
+                padding: '9px 22px', border: 'none', borderRadius: '999px',
+                color: '#fff', fontSize: '13px', fontWeight: 600, cursor: 'pointer'
+              }}>
+                Sign In
+              </button>
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );

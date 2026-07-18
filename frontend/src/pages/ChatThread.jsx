@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+ import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Send } from 'lucide-react';
 import api from '../api/api';
 import { getSocket } from '../api/socket';
 import { useAuth } from '../context/AuthContext';
@@ -61,17 +62,11 @@ function ChatThread() {
   if (!user) {
     return (
       <div>
-        <p style={{ color: '#999' }}>Sign in to view this conversation.</p>
+        <p style={{ color: 'var(--text-muted)' }}>Sign in to view this conversation.</p>
         <button
           onClick={() => navigate('/signup')}
-          style={{
-            padding: '10px 18px',
-            background: '#4a90d9',
-            color: '#fff',
-            border: 'none',
-            borderRadius: '6px',
-            cursor: 'pointer'
-          }}
+          className="gradient-bg"
+          style={{ padding: '10px 18px', border: 'none', borderRadius: '10px', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
         >
           Sign In
         </button>
@@ -80,28 +75,29 @@ function ChatThread() {
   }
 
   return (
-    <div style={{ maxWidth: '560px', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 220px)' }}>
+    <div style={{ maxWidth: '560px', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 260px)' }}>
       <div
         onClick={() => navigate('/chat')}
-        style={{ cursor: 'pointer', color: '#999', marginBottom: '12px', fontSize: '14px' }}
+        style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: 'var(--text-muted)', marginBottom: '12px', fontSize: '14px' }}
       >
-        ← Back to Chats
+        <ArrowLeft size={16} /> Back to Chats
       </div>
 
       <div style={{
         flex: 1,
         overflowY: 'auto',
-        background: '#161616',
-        borderRadius: '12px',
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        borderRadius: '14px',
         padding: '14px',
         display: 'flex',
         flexDirection: 'column',
         gap: '8px'
       }}>
-        {loading && <p style={{ color: '#999' }}>Loading messages...</p>}
+        {loading && <p style={{ color: 'var(--text-muted)' }}>Loading messages...</p>}
 
         {!loading && messages.length === 0 && (
-          <p style={{ color: '#999', fontSize: '13px' }}>No messages yet. Say hello!</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: '13px' }}>No messages yet. Say hello!</p>
         )}
 
         {messages.map((msg) => {
@@ -109,12 +105,13 @@ function ChatThread() {
           return (
             <div
               key={msg.id}
+              className={isMine ? 'gradient-bg' : ''}
               style={{
                 alignSelf: isMine ? 'flex-end' : 'flex-start',
                 maxWidth: '75%',
-                background: isMine ? '#4a90d9' : '#2a2a2a',
+                background: isMine ? undefined : 'var(--surface-2)',
                 color: '#fff',
-                padding: '8px 12px',
+                padding: '9px 13px',
                 borderRadius: isMine ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
                 fontSize: '14px'
               }}
@@ -134,29 +131,25 @@ function ChatThread() {
           placeholder="Type a message..."
           style={{
             flex: 1,
-            padding: '12px 14px',
-            background: '#1a1a1a',
-            border: '1px solid #444',
+            padding: '12px 16px',
+            background: 'var(--surface)',
+            border: '1px solid var(--border)',
             borderRadius: '999px',
-            color: '#fff',
+            color: 'var(--text)',
             fontSize: '14px',
             boxSizing: 'border-box'
           }}
         />
         <button
           type="submit"
+          className="gradient-bg"
           style={{
-            width: '46px',
-            height: '46px',
-            borderRadius: '50%',
-            background: '#4a90d9',
-            border: 'none',
-            color: '#fff',
-            fontSize: '18px',
-            cursor: 'pointer'
+            width: '46px', height: '46px', borderRadius: '50%',
+            border: 'none', color: '#fff', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
           }}
         >
-          ➤
+          <Send size={18} />
         </button>
       </form>
     </div>

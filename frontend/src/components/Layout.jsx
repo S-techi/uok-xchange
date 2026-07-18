@@ -4,9 +4,9 @@ import BottomNav from './BottomNav';
 
 function Layout() {
   return (
-    <div style={{ minHeight: '100vh', background: '#121212', color: '#fff', paddingBottom: '70px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)' }}>
       <TopBar />
-      <div className="app-container">
+      <div className="app-container" style={{ paddingBottom: '90px', position: 'relative', zIndex: 1 }}>
         <Outlet />
       </div>
       <BottomNav />

@@ -1,5 +1,6 @@
  import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Repeat } from 'lucide-react';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -60,32 +61,32 @@ function SignUp() {
     width: '100%',
     padding: '10px',
     margin: '6px 0 14px',
-    background: '#2a2a2a',
-    color: '#fff',
-    border: '1px solid #444',
-    borderRadius: '6px',
+    background: 'var(--surface-2)',
+    color: 'var(--text)',
+    border: '1px solid var(--border)',
+    borderRadius: '10px',
     boxSizing: 'border-box',
     fontSize: '14px'
   };
 
-  const labelStyle = { fontSize: '13px', color: '#aaa' };
+  const labelStyle = { fontSize: '13px', color: 'var(--text-muted)' };
 
   const buttonStyle = {
     width: '100%',
     padding: '12px',
-    background: '#4a90d9',
-    color: '#fff',
     border: 'none',
-    borderRadius: '6px',
+    borderRadius: '10px',
+    color: '#fff',
     fontSize: '15px',
+    fontWeight: 600,
     cursor: 'pointer'
   };
 
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#0d0d0d',
-      color: '#fff',
+      background: 'var(--bg)',
+      color: 'var(--text)',
       display: 'flex',
       justifyContent: 'center',
       alignItems: 'flex-start',
@@ -94,13 +95,19 @@ function SignUp() {
       <div style={{
         width: '100%',
         maxWidth: '360px',
-        background: '#121212',
-        borderRadius: '16px',
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        borderRadius: '18px',
         padding: '28px 24px',
         boxShadow: '0 4px 20px rgba(0,0,0,0.4)'
       }}>
-        <h2 style={{ marginTop: 0, marginBottom: '4px' }}>UoK Xchange</h2>
-        <p style={{ color: '#999', fontSize: '13px', marginTop: 0, marginBottom: '20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+          <div className="gradient-bg" style={{ width: '28px', height: '28px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Repeat size={15} color="#fff" strokeWidth={2.5} />
+          </div>
+          <h2 style={{ margin: 0 }}>UoK Xchange</h2>
+        </div>
+        <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: 0, marginBottom: '20px' }}>
           Swap items and skills with verified comrades
         </p>
 
@@ -143,9 +150,9 @@ function SignUp() {
               <option value="kapkatet">Kapkatet Campus</option>
             </select>
 
-            {error && <p style={{ color: '#e57373', fontSize: '13px' }}>{error}</p>}
+            {error && <p style={{ color: 'var(--danger)', fontSize: '13px' }}>{error}</p>}
 
-            <button style={buttonStyle} type="submit" disabled={loading}>
+            <button className="gradient-bg" style={buttonStyle} type="submit" disabled={loading}>
               {loading ? 'Sending code...' : 'Sign Up'}
             </button>
           </form>
@@ -154,14 +161,14 @@ function SignUp() {
         {step === 'code' && (
           <form onSubmit={handleVerify}>
             <h3 style={{ fontSize: '16px' }}>Enter verification code</h3>
-            <p style={{ fontSize: '13px', color: '#aaa' }}>We sent a code to {form.university_email}</p>
+            <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>We sent a code to {form.university_email}</p>
 
             <label style={labelStyle}>Verification code</label>
             <input style={inputStyle} type="text" value={code} onChange={(e) => setCode(e.target.value)} required />
 
-            {error && <p style={{ color: '#e57373', fontSize: '13px' }}>{error}</p>}
+            {error && <p style={{ color: 'var(--danger)', fontSize: '13px' }}>{error}</p>}
 
-            <button style={buttonStyle} type="submit" disabled={loading}>
+            <button className="gradient-bg" style={buttonStyle} type="submit" disabled={loading}>
               {loading ? 'Verifying...' : 'Verify & Continue'}
             </button>
           </form>

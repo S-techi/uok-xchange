@@ -7,6 +7,7 @@ import Chat from './pages/Chat';
 import ChatThread from './pages/ChatThread';
 import Profile from './pages/Profile';
 import SignUp from './pages/SignUp';
+import Dashboard from './pages/Dashboard';
 import { SearchProvider } from './context/SearchContext';
 import { AuthProvider } from './context/AuthContext';
 
@@ -25,6 +26,7 @@ function App() {
               <Route path="/chat" element={<Chat />} />
               <Route path="/chat/:id" element={<ChatThread />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/dashboard" element={<Dashboard />} />
             </Route>
           </Routes>
         </BrowserRouter>

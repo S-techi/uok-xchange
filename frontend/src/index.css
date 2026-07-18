@@ -2,12 +2,29 @@
   box-sizing: border-box;
 }
 
+:root {
+  --bg: #0f0f14;
+  --surface: #1a1a22;
+  --surface-2: #22222c;
+  --border: #2e2e3a;
+  --text: #ffffff;
+  --text-muted: #9a9aa8;
+  --accent-start: #7c5cff;
+  --accent-end: #22c1c3;
+  --accent-solid: #6c5ce7;
+  --swap: #22c1c3;
+  --swap-tint: rgba(34, 193, 195, 0.08);
+  --cash: #7c5cff;
+  --cash-tint: rgba(124, 92, 255, 0.08);
+  --danger: #e57373;
+}
+
 html, body, #root {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background: #121212;
-  color: #fff;
+  background: var(--bg);
+  color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
@@ -39,6 +56,26 @@ input, select, textarea, button {
 
 .chip-row::-webkit-scrollbar {
   display: none;
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gradient-bg {
+  background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+}
+
+.hero-box {
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-box:hover {
+  border-color: var(--accent-end);
+  transform: translateY(-2px);
 }
 
 @media (max-width: 600px) {

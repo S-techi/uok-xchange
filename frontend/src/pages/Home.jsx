@@ -84,8 +84,8 @@ function Home() {
     fontWeight: 500,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
-    background: active ? 'linear-gradient(90deg, var(--accent-start), var(--accent-end))' : 'var(--surface)',
-    color: active ? '#fff' : '#ccc',
+    background: active ? 'var(--accent-solid)' : 'var(--surface)',
+    color: active ? '#fff' : 'var(--text)',
     border: active ? 'none' : '1px solid var(--border)'
   });
 
@@ -98,7 +98,7 @@ function Home() {
     cursor: 'pointer',
     whiteSpace: 'nowrap',
     background: active ? 'var(--accent-solid)' : 'var(--surface)',
-    color: active ? '#fff' : '#aaa',
+    color: active ? '#fff' : 'var(--text)',
     border: '1px solid var(--border)'
   });
 
@@ -110,14 +110,14 @@ function Home() {
     fontWeight: 500,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
-    background: active ? 'linear-gradient(90deg, var(--accent-start), var(--accent-end))' : 'var(--surface)',
-    color: active ? '#fff' : '#999',
+    background: active ? 'var(--accent-solid)' : 'var(--surface)',
+    color: active ? '#fff' : 'var(--text)',
     border: '1px solid var(--border)'
   });
 
   const sectionLabelStyle = {
     fontSize: '11px',
-    color: '#666',
+    color: 'var(--text-muted)',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     marginBottom: '8px'
@@ -125,26 +125,23 @@ function Home() {
 
   return (
     <div>
-      {/* Hero box — compact, no badge, hoverable */}
-      <div className="hero-box" style={{
-        background: 'linear-gradient(135deg, rgba(124,92,255,0.14), rgba(34,193,195,0.08))',
-        border: '1px solid var(--border)',
+      <div className="hero-box gradient-bg" style={{
         borderRadius: '16px',
-        padding: '18px 20px 18px',
+        padding: '28px 28px 26px',
         marginBottom: '20px',
         cursor: 'default'
       }}>
-        <h1 style={{ fontSize: '32px', fontWeight: 800, margin: '0 0 10px' }}>
+        <h1 style={{ fontSize: '32px', fontWeight: 800, margin: '0 0 10px', color: '#fff' }}>
           Home <span className="gradient-text">Feed</span>
         </h1>
 
-        <p style={{ color: 'var(--text-muted)', fontSize: '14px', maxWidth: '520px', margin: '0 0 22px', lineHeight: 1.6 }}>
+        <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '14px', maxWidth: '520px', margin: '0 0 22px', lineHeight: 1.6 }}>
           Swap or sell with verified comrades. Trade textbooks for airtime, gadgets for skills — all on your campus.
         </p>
 
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           <Link to="/post" style={{ textDecoration: 'none' }}>
-            <button className="gradient-bg" style={{
+            <button className="highlight-bg" style={{
               display: 'flex', alignItems: 'center', gap: '8px',
               padding: '11px 20px', border: 'none', borderRadius: '10px',
               color: '#fff', fontSize: '13px', fontWeight: 600, cursor: 'pointer'
@@ -156,8 +153,8 @@ function Home() {
             onClick={() => document.getElementById('listings-grid')?.scrollIntoView({ behavior: 'smooth' })}
             style={{
               display: 'flex', alignItems: 'center', gap: '8px',
-              padding: '11px 20px', border: '1px solid var(--border)', borderRadius: '10px',
-              background: 'transparent', color: 'var(--text)', fontSize: '13px', fontWeight: 600, cursor: 'pointer'
+              padding: '11px 20px', border: '1px solid rgba(255,255,255,0.4)', borderRadius: '10px',
+              background: 'transparent', color: '#fff', fontSize: '13px', fontWeight: 600, cursor: 'pointer'
             }}
           >
             <Compass size={16} /> Browse listings
@@ -210,11 +207,11 @@ function Home() {
                 borderRadius: '16px',
                 overflow: 'hidden',
                 textDecoration: 'none',
-                color: '#fff',
+                color: 'var(--text)',
                 display: 'block',
                 position: 'relative',
                 border: '1px solid var(--border)',
-                background: isSale ? 'var(--cash-tint)' : 'var(--swap-tint)'
+                background: 'var(--surface)'
               }}
             >
               {!selectedType && (
@@ -223,9 +220,8 @@ function Home() {
                   display: 'flex', alignItems: 'center', gap: '4px',
                   fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.3px',
                   padding: '4px 9px', borderRadius: '999px',
-                  background: isSale ? 'rgba(124,92,255,0.18)' : 'rgba(34,193,195,0.18)',
-                  color: isSale ? 'var(--cash)' : 'var(--swap)',
-                  border: `1px solid ${isSale ? 'var(--cash)' : 'var(--swap)'}`,
+                  background: isSale ? 'var(--cash)' : 'var(--swap)',
+                  color: '#fff',
                   zIndex: 2
                 }}>
                   {isSale ? <Coins size={11} /> : <Repeat size={11} />}
@@ -234,14 +230,15 @@ function Home() {
               )}
 
               <div style={{
-                height: '130px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden'
+                height: '130px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                overflow: 'hidden', background: isSale ? 'var(--cash-tint)' : 'var(--swap-tint)'
               }}>
                 {coverPhoto ? (
                   <img src={coverPhoto} alt={listing.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
                   <div style={{
                     width: '54px', height: '54px', borderRadius: '14px',
-                    background: 'var(--surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                    background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center'
                   }}>
                     <CatIcon size={26} color={isSale ? 'var(--cash)' : 'var(--swap)'} strokeWidth={1.6} />
                   </div>
@@ -262,7 +259,7 @@ function Home() {
                   </span>
                 ) : (
                   listing.wants_in_return && (
-                    <span style={{ fontSize: '11px', padding: '3px 9px', borderRadius: '999px', background: 'rgba(34,193,195,0.14)', color: 'var(--swap)' }}>
+                    <span style={{ fontSize: '11px', padding: '3px 9px', borderRadius: '999px', background: 'var(--swap-tint)', color: 'var(--swap)' }}>
                       Wants: {listing.wants_in_return}
                     </span>
                   )

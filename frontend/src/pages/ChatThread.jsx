@@ -110,7 +110,7 @@ function ChatThread() {
                 alignSelf: isMine ? 'flex-end' : 'flex-start',
                 maxWidth: '75%',
                 background: isMine ? undefined : 'var(--surface-2)',
-                color: '#fff',
+                color: isMine ? '#fff' : 'var(--text)',
                 padding: '9px 13px',
                 borderRadius: isMine ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
                 fontSize: '14px'

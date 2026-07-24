@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 function SignUp() {
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
+  const [mode, setMode] = useState('signup'); // 'signup' or 'login'
   const [step, setStep] = useState('details');
   const [form, setForm] = useState({
     name: '',
@@ -15,6 +16,7 @@ function SignUp() {
     campus: 'main',
     phone_number: ''
   });
+  const [loginEmail, setLoginEmail] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,8 +30,21 @@ function SignUp() {
     setError('');
     setLoading(true);
     try {
-      const res = await api.post('/auth/signup', form);
-      alert(`Dev mode: your verification code is ${res.data.dev_code}`);
+      await api.post('/auth/signup', form);
+      setStep('code');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Something went wrong. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleLoginRequest(e) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await api.post('/auth/login', { university_email: loginEmail });
       setStep('code');
     } catch (err) {
       setError(err.response?.data?.error || 'Something went wrong. Try again.');
@@ -42,9 +57,10 @@ function SignUp() {
     e.preventDefault();
     setError('');
     setLoading(true);
+    const emailToVerify = mode === 'signup' ? form.university_email : loginEmail;
     try {
       const res = await api.post('/auth/verify', {
-        university_email: form.university_email,
+        university_email: emailToVerify,
         code
       });
       localStorage.setItem('token', res.data.token);
@@ -55,6 +71,13 @@ function SignUp() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function switchMode(newMode) {
+    setMode(newMode);
+    setStep('details');
+    setError('');
+    setCode('');
   }
 
   const inputStyle = {
@@ -82,6 +105,18 @@ function SignUp() {
     cursor: 'pointer'
   };
 
+  const tabStyle = (active) => ({
+    flex: 1,
+    padding: '9px',
+    textAlign: 'center',
+    fontSize: '13px',
+    fontWeight: 600,
+    cursor: 'pointer',
+    borderRadius: '8px',
+    background: active ? 'var(--accent-solid)' : 'transparent',
+    color: active ? '#fff' : 'var(--text-muted)'
+  });
+
   return (
     <div style={{
       minHeight: '100vh',
@@ -99,7 +134,7 @@ function SignUp() {
         border: '1px solid var(--border)',
         borderRadius: '18px',
         padding: '28px 24px',
-        boxShadow: '0 4px 20px rgba(0,0,0,0.4)'
+        boxShadow: '0 4px 20px rgba(0,0,0,0.08)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
           <div className="gradient-bg" style={{ width: '28px', height: '28px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -107,11 +142,43 @@ function SignUp() {
           </div>
           <h2 style={{ margin: 0 }}>UoK Xchange</h2>
         </div>
-        <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: 0, marginBottom: '20px' }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: 0, marginBottom: '18px' }}>
           Swap items and skills with verified comrades
         </p>
 
         {step === 'details' && (
+          <div style={{ display: 'flex', gap: '6px', background: 'var(--surface-2)', padding: '4px', borderRadius: '10px', marginBottom: '20px' }}>
+            <span style={tabStyle(mode === 'login')} onClick={() => switchMode('login')}>Log In</span>
+            <span style={tabStyle(mode === 'signup')} onClick={() => switchMode('signup')}>Sign Up</span>
+          </div>
+        )}
+
+        {step === 'details' && mode === 'login' && (
+          <form onSubmit={handleLoginRequest}>
+            <h3 style={{ fontSize: '16px' }}>Welcome back</h3>
+
+            <label style={labelStyle}>University email</label>
+            <input
+              style={inputStyle}
+              type="email"
+              placeholder="your full university email"
+              value={loginEmail}
+              onChange={(e) => setLoginEmail(e.target.value)}
+              required
+            />
+            <p style={{ fontSize: '11px', color: '#999', marginTop: '-10px', marginBottom: '14px' }}>
+              The official email issued to you by the university (usually based on your registration number)
+            </p>
+
+            {error && <p style={{ color: 'var(--danger)', fontSize: '13px' }}>{error}</p>}
+
+            <button className="gradient-bg" style={buttonStyle} type="submit" disabled={loading}>
+              {loading ? 'Sending code...' : 'Send login code'}
+            </button>
+          </form>
+        )}
+
+        {step === 'details' && mode === 'signup' && (
           <form onSubmit={handleSignup}>
             <h3 style={{ fontSize: '16px' }}>Create your account</h3>
 
@@ -123,16 +190,19 @@ function SignUp() {
               style={inputStyle}
               type="email"
               name="university_email"
-              placeholder="you@students.kabianga.ac.ke"
+              placeholder="your full university email"
               value={form.university_email}
               onChange={handleChange}
               required
             />
+            <p style={{ fontSize: '11px', color: '#999', marginTop: '-10px', marginBottom: '14px' }}>
+              The official email issued to you by the university (usually based on your registration number)
+            </p>
 
             <label style={labelStyle}>Registration number</label>
             <input style={inputStyle} type="text" name="reg_number" value={form.reg_number} onChange={handleChange} />
 
-            <label style={labelStyle}>Phone number <span style={{ color: '#666' }}>(used for WhatsApp/SMS contact)</span></label>
+            <label style={labelStyle}>Phone number <span style={{ color: '#999' }}>(used for WhatsApp/SMS contact)</span></label>
             <input
               style={inputStyle}
               type="tel"
@@ -161,7 +231,9 @@ function SignUp() {
         {step === 'code' && (
           <form onSubmit={handleVerify}>
             <h3 style={{ fontSize: '16px' }}>Enter verification code</h3>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>We sent a code to {form.university_email}</p>
+            <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+              We sent a code to {mode === 'signup' ? form.university_email : loginEmail}
+            </p>
 
             <label style={labelStyle}>Verification code</label>
             <input style={inputStyle} type="text" value={code} onChange={(e) => setCode(e.target.value)} required />
@@ -171,6 +243,13 @@ function SignUp() {
             <button className="gradient-bg" style={buttonStyle} type="submit" disabled={loading}>
               {loading ? 'Verifying...' : 'Verify & Continue'}
             </button>
+
+            <p
+              onClick={() => setStep('details')}
+              style={{ fontSize: '12px', color: 'var(--text-muted)', textAlign: 'center', marginTop: '14px', cursor: 'pointer' }}
+            >
+              ← Back
+            </p>
           </form>
         )}
       </div>

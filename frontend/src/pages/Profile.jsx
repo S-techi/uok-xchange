@@ -1,6 +1,6 @@
- import { useState, useEffect } from 'react';
+ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { LogOut, Phone, ShieldCheck } from 'lucide-react';
+import { LogOut, Phone, ShieldCheck, Camera } from 'lucide-react';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { getCampusLabel } from '../utils/campus';
@@ -11,6 +11,8 @@ function Profile() {
   const [phone, setPhone] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (user?.phone_number) setPhone(user.phone_number);
@@ -33,6 +35,26 @@ function Profile() {
     } finally {
       setSaving(false);
     }
+  }
+
+  function handlePhotoSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      setUploadingPhoto(true);
+      try {
+        await api.patch('/auth/profile-photo', { profile_photo_url: reader.result });
+        await refreshUser();
+      } catch (err) {
+        alert('Could not upload photo.');
+      } finally {
+        setUploadingPhoto(false);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   }
 
   function handleLogout() {
@@ -66,20 +88,49 @@ function Profile() {
         background: 'var(--surface)', border: '1px solid var(--border)',
         padding: '16px', borderRadius: '14px', marginBottom: '20px'
       }}>
-        <div className="gradient-bg" style={{
-          width: '56px', height: '56px', borderRadius: '50%',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '20px', fontWeight: 700, overflow: 'hidden'
-        }}>
-          {user.profile_photo_url ? (
-            <img src={user.profile_photo_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          ) : (
-            user.name?.[0]?.toUpperCase()
-          )}
+        <div
+          onClick={() => fileInputRef.current?.click()}
+          style={{
+            position: 'relative',
+            width: '64px', height: '64px',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            flexShrink: 0
+          }}
+        >
+          <div className="gradient-bg" style={{
+            width: '64px', height: '64px', borderRadius: '50%',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: '22px', fontWeight: 700, overflow: 'hidden', color: '#fff'
+          }}>
+            {user.profile_photo_url ? (
+              <img src={user.profile_photo_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            ) : (
+              user.name?.[0]?.toUpperCase()
+            )}
+          </div>
+          <div style={{
+            position: 'absolute', bottom: '-2px', right: '-2px',
+            width: '24px', height: '24px', borderRadius: '50%',
+            background: 'var(--highlight)', border: '2px solid var(--surface)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center'
+          }}>
+            <Camera size={12} color="#fff" />
+          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handlePhotoSelect}
+            style={{ display: 'none' }}
+          />
         </div>
         <div>
           <p style={{ fontSize: '16px', fontWeight: 600, margin: 0 }}>{user.name}</p>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '2px 0 0' }}>{getCampusLabel(user.campus)}</p>
+          <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
+            {uploadingPhoto ? 'Uploading...' : 'Tap photo to change'}
+          </p>
         </div>
       </div>
 
@@ -105,7 +156,7 @@ function Profile() {
         <label style={{ fontSize: '13px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
           <Phone size={13} /> Phone number <span style={{ color: 'var(--danger)' }}>*</span>
         </label>
-        <p style={{ fontSize: '11px', color: '#666', margin: '2px 0 0' }}>Used for WhatsApp/SMS contact from other comrades</p>
+        <p style={{ fontSize: '11px', color: '#999', margin: '2px 0 0' }}>Used for WhatsApp/SMS contact from other comrades</p>
         <input
           style={inputStyle}
           type="tel"

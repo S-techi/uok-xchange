@@ -54,7 +54,7 @@ function TopBar() {
           }}>
             <Repeat size={18} color="#fff" strokeWidth={2.5} />
           </div>
-          <span className="gradient-text" style={{ fontWeight: 700, fontSize: '19px' }}>UoK Xchange</span>
+          <span style={{ fontWeight: 700, fontSize: '19px', color: 'var(--text)' }}>UoK Xchange</span>
         </Link>
 
         <div ref={wrapperRef} style={{ position: 'relative', flex: 1, maxWidth: '640px' }}>
@@ -104,8 +104,9 @@ function TopBar() {
           {showSuggestions && suggestions.length > 0 && (
             <div style={{
               position: 'absolute', top: '100%', left: 0, right: 0,
-              background: 'var(--surface-2)', border: '1px solid var(--border)',
-              borderRadius: '10px', marginTop: '4px', zIndex: 20, overflow: 'hidden'
+              background: 'var(--surface)', border: '1px solid var(--border)',
+              borderRadius: '10px', marginTop: '4px', zIndex: 20, overflow: 'hidden',
+              boxShadow: '0 4px 14px rgba(0,0,0,0.08)'
             }}>
               {suggestions.map((title) => (
                 <div
@@ -116,7 +117,7 @@ function TopBar() {
                     if (!isHome) navigate('/');
                   }}
                   style={{ padding: '10px 14px', cursor: 'pointer', fontSize: '13px', borderBottom: '1px solid var(--border)' }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--surface)')}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--surface-2)')}
                   onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                 >
                   {title}
@@ -139,14 +140,14 @@ function TopBar() {
                 {user.profile_photo_url ? (
                   <img src={user.profile_photo_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  firstName?.[0]?.toUpperCase() || '?'
+                  <span style={{ color: '#fff' }}>{firstName?.[0]?.toUpperCase() || '?'}</span>
                 )}
               </div>
               <span style={{ fontSize: '14px' }}>Welcome, {firstName}</span>
             </Link>
           ) : (
             <Link to="/signup" style={{ textDecoration: 'none' }}>
-              <button className="gradient-bg" style={{
+              <button className="highlight-bg" style={{
                 padding: '9px 22px', border: 'none', borderRadius: '999px',
                 color: '#fff', fontSize: '13px', fontWeight: 600, cursor: 'pointer'
               }}>

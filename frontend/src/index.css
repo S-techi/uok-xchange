@@ -3,20 +3,22 @@
 }
 
 :root {
-  --bg: #0f0f14;
-  --surface: #1a1a22;
-  --surface-2: #22222c;
-  --border: #2e2e3a;
-  --text: #ffffff;
-  --text-muted: #9a9aa8;
-  --accent-start: #7c5cff;
-  --accent-end: #22c1c3;
-  --accent-solid: #6c5ce7;
-  --swap: #22c1c3;
-  --swap-tint: rgba(34, 193, 195, 0.08);
-  --cash: #7c5cff;
-  --cash-tint: rgba(124, 92, 255, 0.08);
-  --danger: #e57373;
+  --bg: #faf6ec;
+  --surface: #ffffff;
+  --surface-2: #f3ecd8;
+  --border: #e4dcc4;
+  --text: #1c1b33;
+  --text-muted: #6f6a5c;
+  --accent-start: #23306b;
+  --accent-end: #1a2352;
+  --accent-solid: #23306b;
+  --highlight: #e8542a;
+  --highlight-dark: #cf431b;
+  --swap: #e8542a;
+  --swap-tint: rgba(232, 84, 42, 0.08);
+  --cash: #23306b;
+  --cash-tint: rgba(35, 48, 107, 0.08);
+  --danger: #d64545;
 }
 
 html, body, #root {
@@ -59,14 +61,15 @@ input, select, textarea, button {
 }
 
 .gradient-text {
-  background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--highlight);
 }
 
 .gradient-bg {
-  background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+  background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+}
+
+.highlight-bg {
+  background: var(--highlight);
 }
 
 .hero-box {
@@ -74,7 +77,7 @@ input, select, textarea, button {
 }
 
 .hero-box:hover {
-  border-color: var(--accent-end);
+  border-color: var(--highlight);
   transform: translateY(-2px);
 }
 

@@ -1,4 +1,4 @@
-import { io } from 'socket.io-client';
+ import { io } from 'socket.io-client';
 
 let socket = null;
 
@@ -6,7 +6,9 @@ export function getSocket() {
   if (socket) return socket;
 
   const token = localStorage.getItem('token');
-  socket = io('http://localhost:5000', {
+  const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+
+  socket = io(socketUrl, {
     auth: { token }
   });
 

@@ -1,5 +1,6 @@
  const pool = require('../config/db');
 const jwt = require('jsonwebtoken');
+const { sendVerificationEmail } = require('../utils/mailer');
 
 function generateCode() {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -12,7 +13,7 @@ async function signup(req, res) {
     return res.status(400).json({ error: 'name, university_email, campus, and phone_number are required' });
   }
   if (!university_email.endsWith('@students.kabianga.ac.ke')) {
-    return res.status(400).json({ error: 'Must use your @students.kabianga.ac.ke email' });
+    return res.status(400).json({ error: 'Must use your official university email' });
   }
 
   const code = generateCode();
@@ -36,13 +37,53 @@ async function signup(req, res) {
 
     console.log(`Verification code for ${university_email}: ${code}`);
 
+    try {
+      await sendVerificationEmail(university_email, code);
+    } catch (emailErr) {
+      console.error('Email sending failed:', emailErr.message);
+    }
+
     res.status(201).json({
-      message: 'Verification code generated — check the server terminal for now.',
+      message: 'Verification code sent to your email.',
       dev_code: code
     });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Something went wrong during signup' });
+  }
+}
+
+async function login(req, res) {
+  const { university_email } = req.body;
+
+  if (!university_email) {
+    return res.status(400).json({ error: 'university_email is required' });
+  }
+
+  try {
+    const result = await pool.query('SELECT id FROM users WHERE university_email = $1', [university_email]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'No account found with that email. Please sign up first.' });
+    }
+
+    const code = generateCode();
+    await pool.query('UPDATE users SET verification_code = $1 WHERE university_email = $2', [code, university_email]);
+
+    console.log(`Login code for ${university_email}: ${code}`);
+
+    try {
+      await sendVerificationEmail(university_email, code);
+    } catch (emailErr) {
+      console.error('Email sending failed:', emailErr.message);
+    }
+
+    res.json({
+      message: 'Verification code sent to your email.',
+      dev_code: code
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong logging in' });
   }
 }
 
@@ -128,4 +169,4 @@ async function getMe(req, res) {
   }
 }
 
-module.exports = { signup, verify, updateProfilePhoto, updatePhone, getMe };
+module.exports = { signup, login, verify, updateProfilePhoto, updatePhone, getMe };

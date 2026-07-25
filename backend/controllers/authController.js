@@ -37,19 +37,20 @@ async function signup(req, res) {
 
     console.log(`Verification code for ${university_email}: ${code}`);
 
-    try {
-      await sendVerificationEmail(university_email, code);
-    } catch (emailErr) {
-      console.error('Email sending failed:', emailErr.message);
-    }
-
+    // Respond immediately — don't make the user wait for the email to send
     res.status(201).json({
-      message: 'Verification code sent to your email.',
-      dev_code: code
+      message: 'Verification code sent to your email.'
+    });
+
+    // Send the email in the background, after the response has already gone out
+    sendVerificationEmail(university_email, code).catch((emailErr) => {
+      console.error('Email sending failed:', emailErr.message);
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Something went wrong during signup' });
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Something went wrong during signup' });
+    }
   }
 }
 
@@ -71,19 +72,18 @@ async function login(req, res) {
 
     console.log(`Login code for ${university_email}: ${code}`);
 
-    try {
-      await sendVerificationEmail(university_email, code);
-    } catch (emailErr) {
-      console.error('Email sending failed:', emailErr.message);
-    }
-
     res.json({
-      message: 'Verification code sent to your email.',
-      dev_code: code
+      message: 'Verification code sent to your email.'
+    });
+
+    sendVerificationEmail(university_email, code).catch((emailErr) => {
+      console.error('Email sending failed:', emailErr.message);
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Something went wrong logging in' });
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Something went wrong logging in' });
+    }
   }
 }
 

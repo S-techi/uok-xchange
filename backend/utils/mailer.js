@@ -1,22 +1,12 @@
- const nodemailer = require('nodemailer');
+ const { Resend } = require('resend');
 
-const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 465,
-  secure: true,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  },
-  family: 4
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 async function sendVerificationEmail(to, code) {
-  await transporter.sendMail({
-    from: `"UoK Xchange" <${process.env.EMAIL_USER}>`,
+  await resend.emails.send({
+    from: 'UoK Xchange <onboarding@resend.dev>',
     to,
     subject: 'Your UoK Xchange verification code',
-    text: `Your verification code is: ${code}\n\nThis code is valid for a short time. If you didn't request this, you can ignore this email.`,
     html: `
       <div style="font-family: Arial, sans-serif; padding: 20px;">
         <h2 style="color: #23306b;">UoK Xchange</h2>
